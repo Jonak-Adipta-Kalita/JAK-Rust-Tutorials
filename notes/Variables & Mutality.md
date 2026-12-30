@@ -1,6 +1,6 @@
 # Variables & Mutability
 - "*Variables are **immutable by default**, you opt into change with `mut`*"
-- **\*** Keywords are reserved, can't be used as names (full list in the book's Appendix A)
+- **\*** Keywords are reserved, can't be used as names (see [[Keywords]])
 
 ## let and mut
 ```rust

@@ -47,3 +47,4 @@ fn plus_one(x: i32) -> i32 {
 }
 ```
 - With the `;` -> `error[E0308]: mismatched types`, expected `i32`, found `()`
+

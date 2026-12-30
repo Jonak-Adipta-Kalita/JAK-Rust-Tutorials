@@ -15,7 +15,7 @@ if number % 4 == 0 {
 - **\*** Condition *must* be a `bool`, no truthy values
     - `if number {` -> error | write `if number != 0 {`
 - Only the **first** true arm runs
-- Too many `else if` -> use `match` (Chapter 6)
+- Too many `else if` -> use [[match]]
 
 ### if in let
 - `if` is an Expression (Rust's version of the ternary)

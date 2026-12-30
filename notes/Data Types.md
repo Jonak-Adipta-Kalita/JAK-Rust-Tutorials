@@ -7,6 +7,7 @@ let guess: u32 = "42".parse().expect("Not a number!");
 ```
 - **Scalar** (one value) -> Integers, Floats, Booleans, Characters
 - **Compound** (grouped) -> Tuples, Arrays
+- **Slices** -> a borrowed part of a collection, see [[#Slices]]
 
 ## Integers
 | Bits | Signed | Unsigned |
@@ -79,7 +80,7 @@ let c = 'z';
 let z: char = 'ℤ';
 let cat = '😻';
 ```
-- **\*** A `char` is not always what a human calls one "character" (more in Chapter 8)
+- **\*** A `char` is not always what a human calls one "character" (see [[Strings]])
 
 ## Tuples
 - *Fixed length*, types can **differ**
@@ -99,10 +100,94 @@ let b: [i32; 5] = [1, 2, 3, 4, 5];   // [type; length]
 let c = [3; 5];                       // [value; length] -> [3, 3, 3, 3, 3]
 let first = a[0];
 ```
-- Need it to grow or shrink? -> **Vector** (Chapter 8). If unsure, use a Vector
+- Need it to grow or shrink? -> [[Vectors]]. If unsure, use a Vector
 
 ### Out of Bounds
 - Every index is **checked**, `index >= length` -> *panic*
 - A *runtime* index (like user input) compiles fine and panics when run
 - A constant one like `a[10]` is caught by the compiler
 - Unlike C++ `a[i]`, you never read invalid memory
+
+## Slices
+- "*A Reference to a **contiguous part** of a collection*"
+- It is a reference, so **no ownership**
+
+### The Problem it solves
+```rust
+fn first_word(s: &String) -> usize {          // index of end of word
+    let bytes = s.as_bytes();
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return i;
+        }
+    }
+    s.len()
+}
+```
+- `as_bytes` -> byte array | `iter` -> each element | `enumerate` -> (index, &element)
+- `&item` in the pattern takes the value out of the reference
+- **\*** The `usize` isn't tied to `s`: after `s.clear()` it is still 5, and *wrong*
+
+### String Slices `&str`
+```rust
+let s = String::from("hello world");
+let hello = &s[0..5];
+let world = &s[6..11];
+```
+- `[start..end]`, `end` is **excluded**
+- Stores a *pointer to the start* and a *length* (`end - start`)
+
+| Short | Same as |
+|---|---|
+| `&s[..2]` | `&s[0..2]` |
+| `&s[3..]` | `&s[3..len]` |
+| `&s[..]` | `&s[0..len]` |
+
+- **\*** Indices are **bytes**, cutting inside a multibyte UTF-8 character -> *panic*
+
+### first_word with Slices
+```rust
+fn first_word(s: &str) -> &str {
+    for (i, &item) in s.as_bytes().iter().enumerate() {
+        if item == b' ' {
+            return &s[..i];
+        }
+    }
+    &s[..]
+}
+```
+- Now the result is **tied to** the data
+```rust
+// let mut s = String::from("hello world");
+// let word = first_word(&s);
+// s.clear();                 // error[E0502]
+// println!("{word}");
+```
+- `clear` needs `&mut`, while `word` still holds a `&`, see [[References & Borrowing#The Rules]]
+
+### String Literals
+- `let s = "Hello";` -> type is `&str`, a slice pointing into the binary
+- That's why literals are immutable
+
+### Prefer `&str` for Parameters
+- `&str` accepts *both*, `&String` doesn't accept literals
+```rust
+fn show(s: &str) { println!("{s}"); }
+
+fn main() {
+    let owned = String::from("hello world");
+    let literal = "hello world";
+
+    show(&owned[0..5]);   // part of a String
+    show(&owned);         // &String works (Deref Coercion, see [[Smart Pointers]])
+    show(literal);        // already a slice
+}
+```
+
+### Other Slices
+```rust
+let a = [1, 2, 3, 4, 5];
+let slice = &a[1..3];            // type &[i32]
+assert_eq!(slice, &[2, 3]);
+```
+- Works on other collections too (see [[Vectors]])

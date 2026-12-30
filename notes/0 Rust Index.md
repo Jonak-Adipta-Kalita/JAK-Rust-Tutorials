@@ -14,3 +14,5 @@ let lucky_number = 7; // at the end of a line
 - -> [[Functions]]
 - -> [[Variables & Mutality]]
 - -> [[Control Flow]]
+
+- -> [[Ownership]] & [[References & Borrowing]]
