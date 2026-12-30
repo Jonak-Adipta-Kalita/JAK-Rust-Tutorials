@@ -95,4 +95,4 @@ fn no_dangle() -> String {
 | `&String` | read | Yes |
 | `&mut String` | read and change | Yes |
 
-- For strings, prefer `&str`, see [[Data Types#Slices]]
+- For strings, prefer `&str`, see [[Slices]]

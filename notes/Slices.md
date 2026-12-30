@@ -1,24 +1,14 @@
 # Slices
 - "*A Reference to a **contiguous part** of a collection*"
-- It is a reference, so **no ownership**
+- Part of [[Primitive Data Types|Data Types]] | it is a reference, so **no ownership**, see [[References & Borrowing]]
 
-## The Problem it solves
-```rust
-fn first_word(s: &String) -> usize {          // index of end of word
-    let bytes = s.as_bytes();
-    for (i, &item) in bytes.iter().enumerate() {
-        if item == b' ' {
-            return i;
-        }
-    }
-    s.len()
-}
-```
-- `as_bytes` -> byte array | `iter` -> each element | `enumerate` -> (index, &element)
-- `&item` in the pattern takes the value out of the reference
-- **\*** The `usize` isn't tied to `s`: after `s.clear()` it is still 5, and *wrong*
+| Slice of | Type |
+|---|---|
+| [[Strings]] | `&str` |
+| Array `[i32; N]` | `&[i32]` |
+| [[Vectors]] | `&[T]` |
 
-## String Slices `&str`
+## String Slices
 ```rust
 let s = String::from("hello world");
 let hello = &s[0..5];
@@ -33,9 +23,18 @@ let world = &s[6..11];
 | `&s[3..]` | `&s[3..len]` |
 | `&s[..]` | `&s[0..len]` |
 
-- **\*** Indices are **bytes**, cutting inside a multibyte UTF-8 character -> *panic*
+- **\*** Indices are **bytes**, cutting inside a multibyte character -> *panic*
+- String literals are already slices: `let s = "Hello";` is a `&str`
 
-## first_word with Slices
+## Array Slices
+```rust
+let a = [1, 2, 3, 4, 5];
+let slice = &a[1..3];            // type &[i32]
+assert_eq!(slice, &[2, 3]);
+```
+
+## Why they are useful
+- Returning an **index** is not tied to the data, it can go stale
 ```rust
 fn first_word(s: &str) -> &str {
     for (i, &item) in s.as_bytes().iter().enumerate() {
@@ -46,38 +45,24 @@ fn first_word(s: &str) -> &str {
     &s[..]
 }
 ```
-- Now the result is **tied to** the data
+- `as_bytes` -> byte array | `iter` -> each element | `enumerate` -> (index, &element)
+- The result **borrows** from `s`, so the compiler protects it
 ```rust
 // let mut s = String::from("hello world");
 // let word = first_word(&s);
 // s.clear();                 // error[E0502]
 // println!("{word}");
 ```
-- `clear` needs `&mut`, while `word` still holds a `&`, see [[References & Borrowing#The Rules]]
 
-## String Literals
-- `let s = "Hello";` -> type is `&str`, a slice pointing into the binary
-- That's why literals are immutable
-
-## Prefer `&str` for Parameters
+## Prefer &str for Parameters
 - `&str` accepts *both*, `&String` doesn't accept literals
 ```rust
 fn show(s: &str) { println!("{s}"); }
 
 fn main() {
     let owned = String::from("hello world");
-    let literal = "hello world";
-
     show(&owned[0..5]);   // part of a String
-    show(&owned);         // &String works (Deref Coercion, Chapter 15)
-    show(literal);        // already a slice
+    show(&owned);         // &String works (Deref Coercion, see [[Smart Pointers]])
+    show("literal");      // already a slice
 }
 ```
-
-## Other Slices
-```rust
-let a = [1, 2, 3, 4, 5];
-let slice = &a[1..3];            // type &[i32]
-assert_eq!(slice, &[2, 3]);
-```
-- Works on other collections too -> [[Vectors]]

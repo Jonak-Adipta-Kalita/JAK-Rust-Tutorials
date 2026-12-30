@@ -48,3 +48,10 @@ fn plus_one(x: i32) -> i32 {
 ```
 - With the `;` -> `error[E0308]: mismatched types`, expected `i32`, found `()`
 
+## Comments
+```rust
+// line comment, repeat // on every line
+let lucky_number = 7; // at the end of a line
+```
+- Usual style: on its own line, *above* the code
+- **Documentation Comments** (`///`) also exist (see [[Cargo & Documentation]])

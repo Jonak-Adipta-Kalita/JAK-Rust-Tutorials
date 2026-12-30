@@ -25,32 +25,14 @@
 }                       // scope over, s is gone
 ```
 
-## String
-| | Literal `"hi"` | `String` |
-|---|---|---|
-| Stored | inside the binary | on the Heap |
-| Size | fixed | can grow |
-| Mutable | No | Yes, with `mut` |
-
-```rust
-let mut s = String::from("hello");   // asks the allocator for memory
-s.push_str(", world!");
-```
-- `::` -> `from` is *namespaced* under `String`, see [[Structs]]
-- At the closing `}` Rust calls **`drop`** automatically (same idea as **RAII** in C++)
-
-```
-s (Stack)              Heap
-ptr      --------->    h e l l o
-len  5
-cap  5
-```
-- `len` -> bytes in use | `cap` -> bytes received from the allocator
+## String, the running Example
+- [[Strings|String]] owns **Heap** data, so it shows what Ownership does
+- It is freed by **`drop`**, called automatically at the closing `}` of the owner (same idea as **RAII** in C++)
 
 ## Move
 ```rust
 let s1 = String::from("hello");
-let s2 = s1;          // copies ptr, len, cap. NOT the heap data
+let s2 = s1;          // copies ptr, len, cap. NOT the heap data, see [[Strings#In Memory]]
 // println!("{s1}");  // error[E0382]: borrow of moved value
 ```
 - `s1` becomes **invalid**, or both would free the same memory (**Double Free**)
