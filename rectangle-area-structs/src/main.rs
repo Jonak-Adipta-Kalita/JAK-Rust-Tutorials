@@ -7,12 +7,14 @@ struct Rectangle {
 }
 
 impl Rectangle {
-    fn area(&self) -> u32 {
-        self.width * self.height
-    }
-
     fn width(&self) -> bool {
         self.width > 0
+    }
+}
+
+impl Rectangle {
+    fn area(&self) -> u32 {
+        self.width * self.height
     }
 
     fn can_hold(&self, rect: &Rectangle) -> bool {
