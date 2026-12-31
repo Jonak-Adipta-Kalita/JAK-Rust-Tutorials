@@ -1,6 +1,3 @@
-// Rust Book ch. 6: enums, match, if let, let...else
-// Run with:  rustc --edition 2021 enums_matching.rs && ./enums_matching
-
 #[derive(Debug)]
 struct Item {
     name: String,
