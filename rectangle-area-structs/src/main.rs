@@ -9,7 +9,7 @@ fn main() {
     let arr = area(&rect);
 
     // no ownership errors coz... u32 implements the `Copy` trait
-    println!("The area of the ({width}, {height}) is {arr}");
+    println!("The area of the ({width}, {height}) is {arr:#?}");
 }
 
 // `width` & `height` are unrelated ;-; so... lets refactor tehe
@@ -23,6 +23,7 @@ fn main() {
 //     dimensions.0 * dimensions.1
 // }
 
+#[derive(Debug)]
 struct Rectangle {
     width: u32,
     height: u32,
