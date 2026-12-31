@@ -5,14 +5,17 @@ fn main() {
     // let arr = area(width, height);
     // let arr = area((width, height));
 
-    let rect = Rectangle { width, height };
+    let rect = Rectangle {
+        width: dbg!(6 * width),
+        height,
+    };
     // println!("{rect:#?}");
     dbg!(&rect);
 
     let arr = area(&rect);
 
     // no ownership errors coz... u32 implements the `Copy` trait
-    println!("The area of the ({width}, {height}) is {arr}");
+    println!("The area of the ({width} * 6, {height}) is {arr}");
 }
 
 // `width` & `height` are unrelated ;-; so... lets refactor tehe
