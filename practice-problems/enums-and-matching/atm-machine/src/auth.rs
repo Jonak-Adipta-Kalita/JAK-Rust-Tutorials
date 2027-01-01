@@ -28,5 +28,13 @@ pub fn sign_in() -> bool {
         }
     }
 
-    return signed_in;
+    println!();
+    if signed_in {
+        println!("Access granted! Your balance is ${}.", crate::BALANCE);
+    } else {
+        println!("Too many failed attempts. Card Blocked");
+    }
+    println!();
+
+    signed_in
 }

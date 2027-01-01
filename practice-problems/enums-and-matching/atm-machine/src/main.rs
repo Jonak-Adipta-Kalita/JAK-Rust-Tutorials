@@ -1,43 +1,35 @@
-// 3. ATM (one customer, one run of the program).
-// Start: PIN 1234, balance 5000.
-// Step 1: ask for the PIN. 3 wrong tries = "Card blocked", program ends.
-// Step 2: show the menu in a loop:
-//         1 balance, 2 deposit, 3 withdraw, 4 history, 0 exit
-// Step 3: deposit must be > 0, a multiple of 100, and at most 20000 per deposit.
-// Step 4: withdraw, check in this order and print the first failure:
-//         a) amount > 0
-//         b) multiple of 100
-//         c) total withdrawn this run stays <= 10000
-//         d) amount <= balance
-// Step 5: history shows the last 5 successful deposits/withdrawals, oldest first.
-//         A 6th pushes out the 1st. If empty: "No transactions yet".
-// Step 6: exit prints the final balance.
-// Always: bad input (letters, unknown menu choice) must not crash; ask again.
-// Rule: each failure reason in steps 3 and 4 is its own enum variant.
-// Tests: withdraw 6000 at the start -> not enough funds.
-//        then deposit 20000, withdraw 6000 (works), withdraw 4100 -> daily limit.
-
+mod atm;
 mod auth;
 
-const PIN: u16 = 1234;
-const BALANCE: u16 = 5000;
+use atm::ATM;
 
-enum ATM {
-    Balance,
-    Deposit(u32),
-    Withdraw(u32),
-    History,
-    Exit,
-}
+const PIN: u16 = 1234;
+const BALANCE: i32 = 5000;
 
 fn main() {
-    let signed_in = auth::sign_in();
-
-    println!();
-    if signed_in {
-        println!("Access granted! Your balance is ${}.", BALANCE);
-    } else {
-        println!("Too many failed attempts. Card Blocked");
+    if !auth::sign_in() {
+        return;
     }
-    println!();
+
+    let script = [
+        ATM::CheckBalance,   // 5000
+        ATM::Withdraw(6000), // fails: not enough funds
+        ATM::Deposit(250),   // fails: not a multiple of 100
+        ATM::Deposit(20000), // balance 25000
+        ATM::Withdraw(6000), // balance 19000
+        ATM::Withdraw(4100), // fails: daily limit
+        ATM::History,
+        ATM::Exit,
+    ];
+
+    let mut balance = BALANCE;
+    let mut total_withdrawn = 0;
+
+    for action in &script {
+        atm::do_action(action, &mut balance, &mut total_withdrawn);
+
+        if let ATM::Exit = action {
+            break;
+        }
+    }
 }
