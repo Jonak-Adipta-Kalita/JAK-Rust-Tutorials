@@ -17,7 +17,7 @@
 // Tests: withdraw 6000 at the start -> not enough funds.
 //        then deposit 20000, withdraw 6000 (works), withdraw 4100 -> daily limit.
 
-use std::io::{self, Write};
+mod auth;
 
 const PIN: u16 = 1234;
 const BALANCE: u16 = 5000;
@@ -30,33 +30,8 @@ enum ATM {
     Exit,
 }
 
-fn sign_in() {
-    let mut signed_in = false;
-
-    for i in 0..3 {
-        print!("What is the PIN >> ");
-
-        let mut pin = String::new();
-        io::stdout().flush().expect("Failed to flush stdout");
-        io::stdin()
-            .read_line(&mut pin)
-            .expect("Failed to read line");
-
-        let pin: u16 = match pin.trim().parse() {
-            Ok(num) => num,
-            Err(_) => {
-                println!("Invalid input. Please enter numbers only.");
-                continue;
-            }
-        };
-
-        if pin == PIN {
-            signed_in = true;
-            break;
-        } else {
-            println!("Incorrect PIN. {} attempt(s) remaining.", 1 - i);
-        }
-    }
+fn main() {
+    let signed_in = auth::sign_in();
 
     println!();
     if signed_in {
@@ -65,8 +40,4 @@ fn sign_in() {
         println!("Too many failed attempts. Card Blocked");
     }
     println!();
-}
-
-fn main() {
-    sign_in();
 }
