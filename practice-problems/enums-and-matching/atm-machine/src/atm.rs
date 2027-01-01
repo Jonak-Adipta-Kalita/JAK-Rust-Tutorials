@@ -54,7 +54,12 @@ impl TxError {
     }
 }
 
-pub fn do_action(action: &ATM, balance: &mut i32, total_withdrawn: &mut i32) {
+pub fn do_action(
+    action: &ATM,
+    balance: &mut i32,
+    total_withdrawn: &mut i32,
+    history: &mut [Option<Record>; 5],
+) {
     match action {
         ATM::CheckBalance => println!("Current Balance: {balance}"),
         ATM::Deposit(amount) => {
@@ -65,6 +70,7 @@ pub fn do_action(action: &ATM, balance: &mut i32, total_withdrawn: &mut i32) {
 
             *balance += *amount;
             println!("Deposited {}. Current Balance: {}", amount, *balance);
+            Record::add_record(history, Record::Deposited(*amount));
         }
         ATM::Withdraw(amount) => {
             if let Some(error) = TxError::check_withdraw(*amount, *total_withdrawn, *balance) {
@@ -75,10 +81,49 @@ pub fn do_action(action: &ATM, balance: &mut i32, total_withdrawn: &mut i32) {
             *balance -= *amount;
             *total_withdrawn += *amount;
             println!("Withdrawn {}. Current Balance: {}", amount, *balance);
+            Record::add_record(history, Record::Withdrew(*amount));
         }
-        ATM::History => todo!(),
+        ATM::History => {
+            if history[0].is_none() {
+                println!("No transactions yet");
+                return;
+            }
+
+            println!("Recent transactions:");
+            for slot in history.iter() {
+                if let Some(record) = slot {
+                    match record {
+                        Record::Deposited(amount) => println!("  Deposited {amount}"),
+                        Record::Withdrew(amount) => println!("  Withdrew {amount}"),
+                    }
+                }
+            }
+        }
         ATM::Exit => {
             println!("Adios!");
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum Record {
+    Deposited(i32),
+    Withdrew(i32),
+}
+
+impl Record {
+    pub fn add_record(history: &mut [Option<Record>; 5], record: Record) {
+        for i in 0..history.len() {
+            if history[i].is_none() {
+                history[i] = Some(record);
+                return;
+            }
+        }
+
+        for i in 0..history.len() - 1 {
+            history[i] = history[i + 1];
+        }
+
+        history[history.len() - 1] = Some(record);
     }
 }

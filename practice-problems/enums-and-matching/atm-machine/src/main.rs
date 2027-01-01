@@ -25,8 +25,10 @@ fn main() {
     let mut balance = BALANCE;
     let mut total_withdrawn = 0;
 
+    let mut history: [Option<atm::Record>; 5] = [None; 5];
+
     for action in &script {
-        atm::do_action(action, &mut balance, &mut total_withdrawn);
+        atm::do_action(action, &mut balance, &mut total_withdrawn, &mut history);
 
         if let ATM::Exit = action {
             break;
