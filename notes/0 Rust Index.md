@@ -4,13 +4,15 @@
 # Map of Contents
 - -> [[Variables & Mutability]]
 - **Data Types**
-    - -> [[Primitive Data Types]] (primitives)
+    - -> [[Primitive Data Types]]
     - -> [[Strings]]
     - -> [[Slices]]
 - -> [[Functions & Comments]]
 - -> [[Control Flow]]
 - -> [[Ownership]]
-- -> [[References & Borrowing]]
+    - -> [[References & Borrowing]]
+- -> [[Structs]]
+- -> [[Enums]] & [[match & if let]]
 
 ## Comments
 - Usual style: on its own line, *above* the code

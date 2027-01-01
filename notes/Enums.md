@@ -1,7 +1,7 @@
 # Enums
 - "*A type that is **exactly one** of a set of possible **Variants***"
 - Part of [[Data Types]] | [[Structs]] group fields, Enums pick one of many
-- Read them with [[match]]
+- Read them with [[match & if let]]
 
 ## Basics
 ```rust
