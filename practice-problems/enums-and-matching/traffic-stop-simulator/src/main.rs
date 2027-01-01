@@ -1,12 +1,3 @@
-// 1. Traffic light simulator (no sleep/waiting: just add up seconds and print instantly).
-// Lights: Red 30s "Stop" -> Green 25s "Go" -> Yellow 5s "Slow down" -> Red again.
-// Part A: start at Red, time 0. Print 9 lights (3 full cycles), one per line, like:
-//           t=0s RED: Stop (30s)
-//           t=30s GREEN: Go (25s)
-//         then print: Total: 180s
-// Part B: before Red light, wait for the user to press 'p'
-//         which makes the next Red lasts 45s (that one time only)
-
 use std::io::{self, Write};
 
 #[derive(Debug)]
