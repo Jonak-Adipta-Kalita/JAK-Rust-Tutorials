@@ -28,7 +28,6 @@ pub fn sign_in() -> bool {
         }
     }
 
-    println!();
     if signed_in {
         println!("Access granted! Your balance is ${}.", crate::BALANCE);
     } else {

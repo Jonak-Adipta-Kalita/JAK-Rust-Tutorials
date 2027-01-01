@@ -1,3 +1,4 @@
+#[derive(Debug)]
 pub enum ATM {
     CheckBalance,
     Deposit(i32),
@@ -6,43 +7,70 @@ pub enum ATM {
     Exit,
 }
 
+#[derive(Debug)]
+pub enum TxError {
+    NotPositive,
+    NotMultipleOf100,
+    DepositTooLarge,
+    WithdrawDailyLimit,
+    WithdrawInsufficientFunds,
+}
+
+impl TxError {
+    pub fn message(&self) -> &str {
+        match self {
+            TxError::NotPositive => "Amount must be more than 0",
+            TxError::NotMultipleOf100 => "Amount must be a multiple of 100",
+            TxError::DepositTooLarge => "You can deposit at most 20000 at a time",
+            TxError::WithdrawDailyLimit => "Daily withdrawal limit of 10000 exceeded",
+            TxError::WithdrawInsufficientFunds => "Not enough funds",
+        }
+    }
+
+    fn check_deposit(amount: i32) -> Option<TxError> {
+        if amount <= 0 {
+            Some(TxError::NotPositive)
+        } else if amount % 100 != 0 {
+            Some(TxError::NotMultipleOf100)
+        } else if amount > 20000 {
+            Some(TxError::DepositTooLarge)
+        } else {
+            None
+        }
+    }
+
+    pub fn check_withdraw(amount: i32, total_withdrawn: i32, balance: i32) -> Option<TxError> {
+        if amount <= 0 {
+            Some(TxError::NotPositive)
+        } else if amount % 100 != 0 {
+            Some(TxError::NotMultipleOf100)
+        } else if amount + total_withdrawn > 10000 {
+            Some(TxError::WithdrawDailyLimit)
+        } else if balance < amount {
+            Some(TxError::WithdrawInsufficientFunds)
+        } else {
+            None
+        }
+    }
+}
+
 pub fn do_action(action: &ATM, balance: &mut i32, total_withdrawn: &mut i32) {
     match action {
         ATM::CheckBalance => println!("Current Balance: {balance}"),
         ATM::Deposit(amount) => {
-            if !(1..=20000).contains(amount) {
-                println!("Must Deposit a Value between 1 & 20000 (inclusive)");
+            if let Some(error) = TxError::check_deposit(*amount) {
+                println!("{}", error.message());
                 return;
-            }
-
-            if *amount % 100 != 0 {
-                println!("Must Deposit a Value that is a multiple of 100");
-                return;
-            }
+            };
 
             *balance += *amount;
             println!("Deposited {}. Current Balance: {}", amount, *balance);
         }
         ATM::Withdraw(amount) => {
-            if *amount < 1 {
-                println!("Must Withdraw a Value more than 0");
+            if let Some(error) = TxError::check_withdraw(*amount, *total_withdrawn, *balance) {
+                println!("{}", error.message());
                 return;
-            }
-
-            if *amount % 100 != 0 {
-                println!("Must Withdraw a Value that is a multiple of 100");
-                return;
-            }
-
-            if *total_withdrawn + *amount > 10000 {
-                println!("Daily Limit of Withdrawing reached");
-                return;
-            }
-
-            if *amount > *balance {
-                println!("Not enough funds");
-                return;
-            }
+            };
 
             *balance -= *amount;
             *total_withdrawn += *amount;
